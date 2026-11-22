@@ -21,8 +21,11 @@ function readDB() {
   return JSON.parse(data);
 }
 
+// Write to a temp file and rename so a crash mid-write cannot leave a truncated db.json.
 function writeDB(data: any) {
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+  const tmpPath = `${DB_PATH}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2));
+  fs.renameSync(tmpPath, DB_PATH);
 }
 
 async function startServer() {
