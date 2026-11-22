@@ -165,6 +165,15 @@ async function startServer() {
     res.json(db.courses);
   });
 
+  // Return JSON (not an HTML stack trace) for malformed request bodies and other errors.
+  app.use((err: any, req: any, res: any, next: any) => {
+    if (res.headersSent) return next(err);
+    const status = err?.status >= 400 && err?.status < 500 ? err.status : 500;
+    res.status(status).json({
+      message: status === 400 ? "Malformed request body" : status === 500 ? "Internal server error" : "Request failed",
+    });
+  });
+
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
