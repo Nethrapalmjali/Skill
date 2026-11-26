@@ -15,6 +15,11 @@ const __dirname = path.dirname(__filename);
 const DB_PATH = path.join(__dirname, "db.json");
 // Set JWT_SECRET in the environment for any real deployment; the fallback is for local dev only.
 const JWT_SECRET = process.env.JWT_SECRET || "skill-connect-secret-key";
+if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
+  // Tokens signed with the public fallback secret can be forged by anyone.
+  console.error("JWT_SECRET must be set when NODE_ENV=production");
+  process.exit(1);
+}
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function readDB() {
